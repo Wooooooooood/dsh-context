@@ -214,6 +214,8 @@ export const DICT_DE = {
   'brief.noInputs': '(nichts Neues)',
   'brief.locate': 'Im Kontextbrowser aufdecken',
   'jump.title': 'Diese Runde in der Kontextansicht anzeigen',
+  'jump.cost': 'Diese Runde ≈{cost}',
+  'jump.costTip': 'Geschätzte Kosten der Modellaufrufe dieser Runde (ungespeicherte Eingabe {miss} / Cache-Lesen {hit} / Ausgabe {out} Tokens), basierend auf models.dev-Listenpreisen, nur zur Orientierung. DeepSeek-Spitzenzeiten werden 2× berechnet.',
   'brief.turnTip': 'Die Benutzernachricht, die diese Runde eröffnet hat — jeder Schritt der Runde ruft sie erneut ab',
   'brief.inputTip': 'Was nach der vorherigen Antwort und vor dieser Anfrage eingegangen ist — Tool-Ergebnisse, injizierter Kontext oder Skills; die Nachricht, die die Runde eröffnet, erscheint in einer eigenen Zeile',
   'brief.replyTip': 'Was das Modell in diesem Schritt zurückgegeben hat (eine Textantwort oder Tool-Aufrufe) — Ergebnisse hier ausgeführter Aufrufe erscheinen in der Zeile „Eingang“ des nächsten Balkens',

@@ -2,6 +2,12 @@ export interface ConversationNodeLike {
   kind: string
   seq: number
   messageId?: unknown
+  time?: number
+  turn?: number
+  step?: number
+  usage?: unknown
+  providerMetadata?: unknown
+  requestConfig?: unknown
   content?: readonly unknown[]
   blocks?: readonly unknown[]
   call?: { name: string; argsRaw: string } | null
@@ -12,6 +18,8 @@ export interface ConversationNodeLike {
 }
 
 export type UseChatLike = <T>(selector: (snapshot: unknown) => T) => T
+
+export type UseProjectionLike = (key: string, selector?: (value: unknown) => unknown) => unknown
 
 export function seatOf<T>(value: unknown, fallback: T): T {
   return typeof value === 'function' ? value as T : fallback
@@ -52,7 +60,7 @@ export function conversationBySeqOf(nodes: readonly ConversationNodeLike[]): Map
 
 export interface SessionStandardProps {
   sessionId?: string
-  useProjection?: (key: string) => unknown
+  useProjection?: UseProjectionLike
   useChat?: UseChatLike
 }
 

@@ -1,0 +1,1 @@
+.lc-turn-cost { display: inline-flex; align-items: center; font-size: calc(var(--dsh-content-font-size-secondary, 13px) - 1px); line-height: calc(24px + var(--dsh-content-font-delta, 0px)); color: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: default; }

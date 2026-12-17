@@ -212,6 +212,8 @@ export const DICT_ZH = {
   'brief.noInputs': '（无新增）',
   'brief.locate': '在上下文浏览器中查看',
   'jump.title': '在上下文视图中查看此轮',
+  'jump.cost': '本轮 ≈{cost}',
+  'jump.costTip': '本轮模型调用的预估费用（未缓存输入 {miss} / 缓存读取 {hit} / 输出 {out} tokens），按 models.dev 单价估算，仅供参考；DeepSeek 高峰时段按挂牌价的 2 倍计。',
   'brief.turnTip': '这一轮开场时用户发送的消息；回合内的每一步都会回显同一条',
   'brief.inputTip': '上一步回复之后、本次请求发出前新进入上下文的内容——工具结果、注入内容或技能等；每轮开场的用户消息单独显示',
   'brief.replyTip': '这一步模型返回的内容（文本回复或工具调用）；此步发起的调用，其结果会出现在下一柱的「输入」行',

@@ -214,6 +214,8 @@ export const DICT_EN = {
   'brief.noInputs': '(nothing new)',
   'brief.locate': 'Reveal in Context Browser',
   'jump.title': 'View this turn in the Context view',
+  'jump.cost': 'This turn ≈{cost}',
+  'jump.costTip': 'Estimated cost of this turn’s model calls (uncached input {miss} / cache read {hit} / output {out} tokens), based on models.dev list prices, for reference only. DeepSeek peak hours bill at 2×.',
   'brief.turnTip': 'The user message that opened this turn — every step of the turn recalls it',
   'brief.inputTip': 'What entered after the previous reply and before this request went out — tool results, injected context, or skills; the turn opener is shown on its own row',
   'brief.replyTip': 'What the model returned on this step (a text reply or tool calls) — results of calls made here appear in the In row of the next bar',

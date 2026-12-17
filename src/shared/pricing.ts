@@ -1,4 +1,4 @@
-import type { SessionCostUsage } from './types'
+import type { CostBucketTotals, SessionCostUsage } from './types'
 import { isDeepSeekProvider, modelsDevProviderOf } from './providers'
 import { asRecord } from './decode'
 import {
@@ -21,6 +21,31 @@ export type CostCurrency = 'usd' | 'cny'
 const USD_PER_CNY = 0.15
 
 const PEAK_FACTOR = 2
+
+const BEIJING_OFFSET_MS = 8 * 3_600_000
+
+export function isBeijingPeak(time: number): boolean {
+  const at = new Date(time + BEIJING_OFFSET_MS)
+  const day = at.getUTCDay()
+  if (day === 0 || day === 6) return false
+  const h = at.getUTCHours()
+  return (h >= 9 && h < 12) || (h >= 14 && h < 18)
+}
+
+function bucketCostUsd(bucket: CostBucketTotals, rate: PriceTriple): number {
+  return (bucket.cacheRead * rate.hit + bucket.uncached * rate.miss
+    + bucket.cacheWrite * rate.write + bucket.output * rate.out) / 1e6
+}
+
+export function requestCostUsd(
+  usage: CostBucketTotals,
+  rate: PriceTriple,
+  provider: string,
+  time: number,
+): number {
+  const price = bucketCostUsd(usage, rate)
+  return isDeepSeekProvider(provider) && isBeijingPeak(time) ? price * PEAK_FACTOR : price
+}
 
 export interface PriceTriple { hit: number; miss: number; write: number; out: number }
 
@@ -525,8 +550,12 @@ export function calculateSessionCost(usage: SessionCostUsage | null | undefined,
       for (const period of ['peak', 'off'] as const) {
         const bucket = asRecord(periods[period])
         if (bucket === null) continue
-        const price = (numOf(bucket.cacheRead) * rate.hit + numOf(bucket.uncached) * rate.miss
-          + numOf(bucket.cacheWrite) * rate.write + numOf(bucket.output) * rate.out) / 1e6
+        const price = bucketCostUsd({
+          uncached: numOf(bucket.uncached),
+          cacheRead: numOf(bucket.cacheRead),
+          cacheWrite: numOf(bucket.cacheWrite),
+          output: numOf(bucket.output),
+        }, rate)
         total += deepseek && period === 'peak' ? price * PEAK_FACTOR : price
         any = true
       }

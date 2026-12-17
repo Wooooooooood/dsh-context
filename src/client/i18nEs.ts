@@ -214,6 +214,8 @@ export const DICT_ES = {
   'brief.noInputs': '(nada nuevo)',
   'brief.locate': 'Mostrar en el Explorador de contexto',
   'jump.title': 'Ver este turno en la vista Contexto',
+  'jump.cost': 'Este turno ≈{cost}',
+  'jump.costTip': 'Coste estimado de las llamadas al modelo de este turno (entrada sin caché {miss} / lectura de caché {hit} / salida {out} tokens), según los precios de lista de models.dev, solo como referencia. Las horas punta de DeepSeek se calculan a 2×.',
   'brief.turnTip': 'El mensaje del usuario que abrió este turno; todos los pasos del turno lo recuperan',
   'brief.inputTip': 'Lo que entró después de la respuesta anterior y antes de enviar esta solicitud: resultados de herramientas, contexto inyectado o habilidades; el mensaje que abre el turno se muestra en su propia fila',
   'brief.replyTip': 'Lo que devolvió el modelo en este paso (una respuesta de texto o llamadas a herramientas); los resultados de las llamadas realizadas aquí aparecen en la fila Entrada de la siguiente barra',

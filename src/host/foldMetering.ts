@@ -1,8 +1,11 @@
 import type { CostBucketTotals, CostModelUsage, RequestRecord, SessionCostUsage, TimingSpan, TimingTotals, ToolTimingTotals } from '../shared/types'
 import { plausibleTpsOf } from '../shared/tps'
 import { isDeepSeekProvider } from '../shared/providers'
+import { isBeijingPeak } from '../shared/pricing'
 import type { DecodeKind } from './logShapes'
 import type { TimelineState } from './foldState'
+
+export { isBeijingPeak }
 
 export interface UsageLike {
   inputTokens?: unknown
@@ -23,16 +26,6 @@ export function tokenCountOf(value: unknown): number | null {
     return Number.isFinite(parsed) ? Math.max(0, Math.round(parsed)) : null
   }
   return null
-}
-
-const BEIJING_OFFSET_MS = 8 * 3_600_000
-
-export function isBeijingPeak(time: number): boolean {
-  const at = new Date(time + BEIJING_OFFSET_MS)
-  const day = at.getUTCDay()
-  if (day === 0 || day === 6) return false
-  const h = at.getUTCHours()
-  return (h >= 9 && h < 12) || (h >= 14 && h < 18)
 }
 
 export function addBilledUsage(

@@ -1,16 +1,21 @@
-import { useSyncExternalStore, type ReactElement } from 'react'
+import { useMemo, useSyncExternalStore, type ReactElement } from 'react'
 import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
-import { conversationNodesOf, seatKeyOf, type ClientCtx, type ConversationNodeLike, type UseChatLike } from '../services'
+import { conversationNodesOf, seatKeyOf, seatOf, type ClientCtx, type ConversationNodeLike, type UseChatLike, type UseProjectionLike } from '../services'
 import { activateViewTab, openContextSidebar, requestContextFocus } from '../viewFocus'
 import { placementSurfaces } from '../placement'
 import type { ContextSettings } from '../settings'
 import type { ViewKit } from '../viewkit'
+import { displayCurrencyOf, formatCost, toCurrency } from '../cost'
+import { rateKeyOfProjection, rateSnapshotOfKey, turnCostOf, turnUsageOf } from '../turnCost'
 
 export interface ContextJumpProps {
   messageId?: unknown
   sessionId?: unknown
   useChat?: UseChatLike
+  useProjection?: UseProjectionLike
 }
+
+const NO_PROJECTION: UseProjectionLike = () => ''
 
 function seqOfMessageId(nodes: readonly ConversationNodeLike[] | undefined, messageId: string): number | null {
   for (const node of nodes ?? []) {
@@ -39,7 +44,7 @@ export function makeContextJumpButton(
   kit: ViewKit,
   settings: ContextSettings,
 ): (props: ContextJumpProps) => ReactElement | null {
-  const { t } = kit
+  const { t, fmt } = kit
   const subscribeSettings = settings.store.subscribe.bind(settings.store)
   return function ContextJump(props: ContextJumpProps): ReactElement | null {
     return <ContextJumpBody key={seatKeyOf(props)} {...props} />
@@ -47,10 +52,20 @@ export function makeContextJumpButton(
   function ContextJumpBody(props: ContextJumpProps): ReactElement | null {
     const nodes = conversationNodesOf(props)
     const placement = useSyncExternalStore(subscribeSettings, () => settings.defaultPlacement())
+    const readProjection = seatOf<UseProjectionLike>(props.useProjection, NO_PROJECTION)
+    const costKeyValue = readProjection('contextTimeline', rateKeyOfProjection)
+    const costKey = typeof costKeyValue === 'string' ? costKeyValue : ''
+    const rate = useMemo(() => rateSnapshotOfKey(costKey), [costKey])
     const messageId = props.messageId
+    const turn = useMemo(
+      () => (typeof messageId === 'string' && messageId !== '' ? turnUsageOf(nodes, messageId, rate?.fallback) : null),
+      [nodes, messageId, rate],
+    )
     if (typeof messageId !== 'string' || messageId === '') return null
     const surfaces = placementSurfaces(placement)
-    if (!surfaces.tab && !surfaces.sidebar) return null
+    const jumpVisible = surfaces.tab || surfaces.sidebar
+    const cost = turn?.last ? turnCostOf(turn, rate?.read ?? null) : null
+    if (!jumpVisible && cost === null) return null
     const seq = seqOfMessageId(nodes, messageId)
     const jump = (): void => {
       const sessionId = props.sessionId
@@ -59,12 +74,24 @@ export function makeContextJumpButton(
       }
       if (!openContextSidebar(ctx)) activateViewTab(t('tab.context'))
     }
+    const currency = displayCurrencyOf(ctx.locale)
+    const amount = cost === null ? '' : formatCost(toCurrency(cost.usd, currency), currency)
+    const tip = cost === null ? '' : t('jump.costTip', { cost: amount, miss: fmt(cost.miss), hit: fmt(cost.hit), out: fmt(cost.out) })
     return (
-      <Tooltip label={t('jump.title')} side="bottom">
-        <button type="button" className="lc-jump hover:bg-(--dsw-alias-interactive-bg-hover) hover:text-(--dsw-alias-label-secondary)" aria-label={t('jump.title')} onClick={jump}>
-          <JumpIcon />
-        </button>
-      </Tooltip>
+      <>
+        {jumpVisible && (
+          <Tooltip label={t('jump.title')} side="bottom">
+            <button type="button" className="lc-jump hover:bg-(--dsw-alias-interactive-bg-hover) hover:text-(--dsw-alias-label-secondary)" aria-label={t('jump.title')} onClick={jump}>
+              <JumpIcon />
+            </button>
+          </Tooltip>
+        )}
+        {cost !== null && (
+          <Tooltip label={tip} side="bottom">
+            <span className="lc-turn-cost">{t('jump.cost', { cost: amount })}</span>
+          </Tooltip>
+        )}
+      </>
     )
   }
 }
